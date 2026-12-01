@@ -6,11 +6,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { prefersReducedMotion } from "@/lib/motion/gsap";
 import { createLoop, isLoop, STAGES, type Knob, type KnobSpec, type Loop, type LoopParams } from "@/lib/motion/stage";
 import { NEXT_TAB } from "@/lib/motion/stage-core";
+import { buildPrompt, type PromptExhibit } from "@/lib/prompt";
 import { useExhibitPhase } from "./ExhibitMotion";
+import { PromptDialog } from "./PromptDialog";
 
 const EASES = ["signature", "power3.out", "expo.out", "back.out(1.8)", "elastic.out(1, 0.5)", "none"];
 
-type Props = { slug: string; desc: string };
+type Props = { slug: string; desc: string; exhibit: PromptExhibit };
 
 const secs = (n: number) => n.toFixed(2);
 
@@ -26,7 +28,7 @@ function subscribeReduced(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
-export function ExhibitStage({ slug, desc }: Props) {
+export function ExhibitStage({ slug, desc, exhibit }: Props) {
   const def = STAGES[slug];
   // Interactive stages wait for the visitor: no loop, so no pause or scrub, and they work under reduced motion.
   const interactive = !!def.hint;
@@ -167,6 +169,24 @@ export function ExhibitStage({ slug, desc }: Props) {
   const specs = def.specsBy?.[params.variation] ?? def.specs;
   const has = (knob: Knob) => knobs.includes(knob);
   const spec = (key: "duration" | "stagger" | "hold"): KnobSpec => ({ ...KNOB_DEFAULTS[key], ...specs?.[key] });
+  const hint = interactive ? (def.hints?.[params.variation] ?? def.hint) : undefined;
+  // Read when the dialog opens, so it carries the knobs as they are set then.
+  const prompt = () => {
+    const i = Math.max(0, def.variations.indexOf(params.variation));
+    return buildPrompt({
+      exhibit,
+      label: def.labels[i] ?? params.variation,
+      knobs: (["duration", "stagger", "hold"] as const).filter(has).map((key) => ({ key, spec: spec(key) })),
+      hasEase: has("ease"),
+      params,
+      hint,
+      tabs: def.labels.length,
+      first: i === 0,
+      origin: location.origin,
+    });
+  };
+  // Under reduced motion a loop has no controls, but the prompt still applies.
+  const still = reduced && !interactive;
 
   return (
     <>
@@ -177,9 +197,9 @@ export function ExhibitStage({ slug, desc }: Props) {
           can move.
         </p>
       </div>
-      <div className="controls lab" data-intro hidden={reduced && !interactive}>
-        {interactive ? (
-          <p className="hint">{def.hints?.[params.variation] ?? def.hint}</p>
+      <div className="controls lab" data-intro>
+        {still ? null : interactive ? (
+          <p className="hint">{hint}</p>
         ) : (
           <>
         <button type="button" className="ctl" onClick={toggle} aria-pressed={!playing}>
@@ -209,9 +229,10 @@ export function ExhibitStage({ slug, desc }: Props) {
         <div className="knobs">
           {(["duration", "stagger", "hold"] as const).map(
             (key) =>
+              !still &&
               has(key) && <Knob key={key} {...spec(key)} value={params[key]} onChange={(v) => set(key, v)} />,
           )}
-          {has("ease") && (
+          {!still && has("ease") && (
             <label className="knob">
               <span>Ease</span>
               <select value={params.ease} onChange={(e) => set("ease", e.currentTarget.value)}>
@@ -223,11 +244,12 @@ export function ExhibitStage({ slug, desc }: Props) {
               </select>
             </label>
           )}
-          {knobs.length > 0 && (
+          {!still && knobs.length > 0 && (
             <button type="button" className="ctl" onClick={() => setParams((p) => def.defaults(p.variation))}>
               Reset
             </button>
           )}
+          <PromptDialog title={`${exhibit.name} prompt`} getPrompt={prompt} pulse={interactive || (playing && !reduced)} />
         </div>
       </div>
       <div className="row" data-intro>

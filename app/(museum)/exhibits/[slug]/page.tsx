@@ -54,7 +54,11 @@ export default async function ExhibitPage({ params }: PageProps<"/exhibits/[slug
         </span>
       </h1>
       {LIVE_STAGES.has(e.slug) ? (
-        <ExhibitStage slug={e.slug} desc={e.desc} />
+        <ExhibitStage
+          slug={e.slug}
+          desc={e.desc}
+          exhibit={{ name: e.name, slug: e.slug, desc: e.desc, builders: e.builders, src: e.src, gl: e.gl, recipe: recipeUrl(e) }}
+        />
       ) : (
         <>
           <div className="stage" data-intro>

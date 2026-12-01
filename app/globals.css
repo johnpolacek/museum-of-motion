@@ -1041,3 +1041,23 @@ html[data-motion-boot="pending"] [data-motion-owner][data-phase="initial"] [data
   .ex .win.vibe-immersive .v-links { gap: 12px; font-size: 12px; }
   .ex .win.vibe-immersive .v-foot { flex-direction: column; padding-bottom: 64px; }
 }
+
+/* The prompt dialog: white sheet, ink type, the prompt in a scrolling well. Its own type, not the controls' label style. */
+.ex .prompt-dialog { width: min(720px, calc(100vw - 2 * var(--gut))); max-width: none; max-height: min(86vh, 860px); border: 0; border-radius: 16px; padding: 24px; background: #fff; color: var(--ink); font: 400 16px/1.5 var(--sans); letter-spacing: 0; text-transform: none; box-sizing: border-box; }
+.ex .prompt-dialog[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 14px; }
+.ex .prompt-dialog::backdrop { background: rgb(11 11 11 / 0.55); opacity: var(--dialog-backdrop, 1); }
+.ex .prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.ex .prompt-dialog h2 { margin: 0; font-weight: 800; font-stretch: 75%; text-transform: uppercase; font-size: 32px; line-height: 1; }
+.ex .prompt-note { margin: 0; color: var(--mute); }
+.ex .prompt-dialog pre { margin: 0; overflow: auto; padding: 16px; border-radius: 10px; background: #f4f4f6; border: 1px solid var(--line); font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; }
+.ex .prompt-dialog pre:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.ex .prompt-foot { display: flex; justify-content: flex-end; }
+.ex .controls .prompt-dialog .ctl { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border-color: var(--ink); }
+.ex .controls .prompt-dialog .ctl.solid { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; }
+.ex .controls .prompt-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.ex .controls .prompt-dialog .ctl.solid { position: relative; }
+.ex .controls .prompt-dialog .prompt-ring { border-color: var(--ink); }
+/* Each ring rests at its full reach, --grow past the button on every side; the pulse scales it up from the button's box. */
+.ex .controls .prompt-ring { --grow: 5px; position: absolute; inset: calc(-1px - var(--grow)); border: 1px solid #fff; border-radius: 99px; opacity: 0; pointer-events: none; }
+.ex .controls .prompt-btn .prompt-ring { --grow: 14px; }
+.ex .controls .prompt-dialog .ctl:focus-visible { outline-color: var(--blue); }
